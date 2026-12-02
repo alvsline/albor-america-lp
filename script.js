@@ -140,7 +140,8 @@ function criarNuvens(palco) {
   const NUVENS_MS = 3600;
   const textos = [
     { el: document.querySelector(".abertura__lugar"), ms: 32 },
-    { el: document.querySelector("#abertura-titulo"), ms: 62 },
+    { el: document.querySelector(".abertura__manuscrito"), ms: 110 },
+    { el: document.querySelector(".abertura__frase"), ms: 58 },
     { el: document.querySelector(".abertura__apoio"), ms: 20 },
   ];
   let pulou = false;

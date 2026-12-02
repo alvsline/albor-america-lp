@@ -12,10 +12,12 @@
   --madeira-escura: #7A5233; /* andares */
   --branco: #FFFFFF;
   --erro: #A33A2B;
+  --agua: #8CD3CB;           /* a palavra manuscrita sobre fundo escuro */
 
   /* tipos */
-  --titulo: "Marcellus", "Times New Roman", serif;
-  --texto: "Gantari", "Segoe UI", system-ui, sans-serif;
+  --titulo: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --texto: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --cursiva: "Sacramento", "Brush Script MT", cursive;
 
   /* medidas */
   --topo-altura: 76px;
@@ -49,10 +51,27 @@ img { display: block; max-width: 100%; height: auto; }
 
 h1, h2, h3 {
   font-family: var(--titulo);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.1;
+  letter-spacing: -.015em;
   margin: 0;
 }
+
+/* a palavra escrita à mão, como no material do lançamento */
+.manuscrito {
+  display: block;
+  font-family: var(--cursiva);
+  font-weight: 400;
+  font-size: 1.75em;
+  line-height: .9;
+  letter-spacing: 0;
+  color: var(--petroleo);
+  margin-bottom: -.05em;
+}
+.abertura .manuscrito,
+.ceu__texto .manuscrito,
+.contato .manuscrito { color: var(--agua); }
+.abertura__frase { display: block; }
 
 p { margin: 0; }
 a { color: inherit; }
@@ -124,7 +143,10 @@ a { color: inherit; }
 
 .topo__marca {
   font-family: var(--titulo);
-  font-size: 24px;
+  font-weight: 400;
+  font-size: 17px;
+  letter-spacing: .32em;
+  text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -277,8 +299,8 @@ a { color: inherit; }
 }
 
 .abertura h1 {
-  font-size: clamp(42px, 5.6vw, 84px);
-  max-width: 11ch;
+  font-size: clamp(36px, 4.4vw, 64px);
+  max-width: 12ch;
   letter-spacing: -.01em;
 }
 
@@ -498,8 +520,9 @@ html.entrada { overflow: hidden; }
 
 .arco text {
   font-family: var(--titulo);
+  font-weight: 500;
   font-size: 30px;
-  letter-spacing: .06em;
+  letter-spacing: .04em;
   fill: var(--petroleo);
 }
 
@@ -517,7 +540,7 @@ html.entrada { overflow: hidden; }
   margin-bottom: 72px;
 }
 
-.diferenciais h2 { font-size: clamp(36px, 4vw, 56px); max-width: 12ch; }
+.diferenciais h2 { font-size: clamp(30px, 3.2vw, 46px); max-width: 13ch; }
 .diferenciais__cabeca p { max-width: 32em; font-size: 19px; color: rgba(14, 42, 44, .85); }
 
 .cartoes {
@@ -777,7 +800,7 @@ html.entrada { overflow: hidden; }
   text-shadow: 0 2px 24px rgba(0, 40, 50, .5);
 }
 
-.ceu__texto h2 { font-size: clamp(44px, 7vw, 108px); }
+.ceu__texto h2 { font-size: clamp(36px, 5vw, 76px); }
 
 .mosaico {
   list-style: none;
@@ -1051,7 +1074,7 @@ html.entrada { overflow: hidden; }
 
   .topo.is-rolado { background-color: rgba(0, 61, 76, .97); }
   .topo__faixa { gap: 14px; }
-  .topo__marca { font-size: 20px; }
+  .topo__marca { font-size: 14px; letter-spacing: .24em; }
   .topo__vece { padding-left: 14px; }
   .topo__vece img { height: 36px; }
 
@@ -1136,7 +1159,7 @@ html.entrada { overflow: hidden; }
   .abertura__imagem { object-position: 50% 35%; }
   .abertura__conteudo { padding-bottom: 56px; }
   .abertura__lugar { font-size: 14px; margin-bottom: 14px; }
-  .abertura h1 { font-size: clamp(38px, 11vw, 48px); }
+  .abertura h1 { font-size: clamp(32px, 9vw, 42px); }
   .abertura__apoio { font-size: 17px; margin: 18px 0 28px; }
   .abertura .botao--grande { width: 100%; }
 
