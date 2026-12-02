@@ -1,6 +1,5 @@
 // Albor América · comportamento da página
-// A experiência segue o site de referência (era-residence.com): portal na entrada,
-// rolagem suave, textos que entram letra a letra ou linha a linha, imagens que se
+// As transições seguem o site de referência (era-residence.com): rolagem suave, textos que entram letra a letra ou linha a linha, imagens que se
 // abrem em diagonal, botões magnéticos. Tempos e curvas são os mesmos de lá.
 
 // WhatsApp do treino: o P&D informa o número antes do encontro 1.
@@ -61,7 +60,7 @@ function irPara(alvo) {
 
 /* =========================================================
    Nuvens de verdade: ruído em camadas, base mais achatada e
-   sombra embaixo. A galeria usa esta fábrica.
+   sombra embaixo. A abertura e a galeria usam a mesma fábrica.
    ========================================================= */
 let texturasDeNuvem = null;
 function texturaDeNuvem(semente) {
@@ -208,11 +207,9 @@ function dividir(el, tipo) {
   return el._div;
 }
 
-const linhaVertical = (el) => el.classList.contains("portal__progresso");
-
 function esconder(el, tipo) {
   if (tipo === "ctn") gsap.set(el, { opacity: 0, y: 48 });
-  else if (tipo === "linha") gsap.set(el, { clipPath: linhaVertical(el) ? "inset(0% 0% 100% 0%)" : "inset(0% 100% 0% 0%)" });
+  else if (tipo === "linha") gsap.set(el, { clipPath: "inset(0% 100% 0% 0%)" });
   else { const ef = EFEITOS[tipo]; gsap.set(ef.pedacos(dividir(el, tipo)), ef.de()); }
 }
 
@@ -262,7 +259,7 @@ function prepararAoRolar() {
   }
 }
 
-// os gatilhos só nascem depois do portal, para nada entrar escondido atrás dele
+// os gatilhos só nascem depois da abertura, para nada entrar escondido atrás das nuvens
 function ligarAoRolar() {
   for (const a of alvosAoRolar) {
     ScrollTrigger.create({
@@ -339,115 +336,107 @@ function prepararMagnetico(el) {
 }
 
 /* =========================================================
-   O portal: a cor da madrugada cobre tudo; um sol em arco sobe
-   da base, para no alto e cresce até engolir a tela. Pela abertura
-   dele aparece a foto da torre, que se assenta enquanto ele cresce.
+      Entrada: os textos são digitados no branco e, em seguida,
+   as nuvens se abrem e a câmera pousa na torre.
    ========================================================= */
-const portal = document.getElementById("portal");
-const conteudoAbertura = [
-  [".abertura__lugar", "ctn", 0],
-  [".abertura__manuscrito", "a", 0.15],
-  [".abertura__frase", "h", 0.4],
-  [".abertura__apoio", "p", 0.65],
-  [".abertura__conteudo .botao", "ctn", 0.85],
-].map(([sel, tipo, atraso]) => ({ el: document.querySelector(sel), tipo, atraso }));
+function entrada(aoTerminar) {
+  if (!raiz.classList.contains("entrada")) return aoTerminar(); // pediu menos movimento
 
-function desenharMoldura() {
-  const svg = document.getElementById("portal-moldura");
-  if (!svg) return;
-  const w = window.innerWidth, h = window.innerHeight;
-  const m = w >= 992 ? 24 : 14, c = w >= 992 ? 28 : 16, k = 8;
-  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-  // um retângulo de cantos cortados e, em cada canto, um pequeno traço de acabamento
-  const d = `M${m + c} ${m}H${w - m - c}L${w - m} ${m + c}V${h - m - c}L${w - m - c} ${h - m}H${m + c}L${m} ${h - m - c}V${m + c}Z`
-    + `M${m + c + k} ${m + k}H${m + c + k * 6}M${w - m - c - k} ${m + k}H${w - m - c - k * 6}`
-    + `M${m + c + k} ${h - m - k}H${m + c + k * 6}M${w - m - c - k} ${h - m - k}H${w - m - c - k * 6}`;
-  svg.querySelector("path").setAttribute("d", d);
-}
+  // troca a segurança do cabeçalho por uma mais folgada, agora que o script carregou
+  clearTimeout(window.__entradaSeguranca);
+  window.__entradaSeguranca = setTimeout(() => terminar(), 20000);
 
-function abrirPortal() {
-  return new Promise((pronto) => {
-    if (!portal) return pronto();
-    if (!anima || !raiz.classList.contains("com-portal")) {
-      portal.remove();
-      raiz.classList.remove("com-portal");
-      raiz.classList.add("pagina-entrou");
-      return pronto();
+  const COR = "246, 244, 239"; // o off-white da página
+  const NUVENS_MS = 3600;
+  const textos = [
+    { el: document.querySelector(".abertura__lugar"), ms: 32 },
+    { el: document.querySelector(".abertura__manuscrito"), ms: 62 },
+    { el: document.querySelector(".abertura__frase"), ms: 58 },
+    { el: document.querySelector(".abertura__apoio"), ms: 20 },
+  ];
+  let pulou = false;
+  let acabou = false;
+
+  // guarda o texto e o espaço de cada linha, para a página não pular enquanto digita
+  async function preparar() {
+    await Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), esperar(1500)]);
+    textos.forEach((t) => {
+      t.texto = t.el.textContent;
+      t.el.style.minHeight = t.el.offsetHeight + "px";
+      t.el.setAttribute("aria-label", t.texto);
+      t.el.textContent = "";
+    });
+    raiz.classList.add("pronta");
+  }
+
+  async function digitar() {
+    await preparar();
+    await esperar(400);
+    for (const t of textos) {
+      t.el.classList.add("digitando");
+      for (let i = 1; i <= t.texto.length && !pulou; i++) {
+        t.el.textContent = t.texto.slice(0, i);
+        await esperar(t.ms);
+      }
+      t.el.textContent = t.texto;
+      if (!pulou) await esperar(380);
+      t.el.classList.remove("digitando");
     }
-    clearTimeout(window.__portalSeguranca);
+    if (!pulou) await esperar(450);
+  }
 
-    let curto = false;
-    try { curto = !!sessionStorage.getItem("albor-visitou"); } catch (e) {}
+  /* ---------- nuvens ---------- */
+  const tela = document.getElementById("nuvens");
+  let atualizarNuvens = () => {};
+  function prepararNuvens() { atualizarNuvens = criarNuvens(tela); atualizarNuvens(0); }
 
-    const W = window.innerWidth, H = window.innerHeight;
-    const largo = W >= 992;
-    // nasce abaixo da tela, com folga para os anéis de luz (e para a barra do celular)
-    const arco = { w: (largo ? 0.24 : 0.4) * W, y: 1.04 * H };
-    arco.y += arco.w * 0.2;
-    const aplicar = () => {
-      portal.style.setProperty("--arch-w", `${arco.w.toFixed(1)}px`);
-      portal.style.setProperty("--arch-y", `${arco.y.toFixed(1)}px`);
-    };
-    aplicar();
-    desenharMoldura();
-    travarRolagem();
-    window.scrollTo(0, 0);
+  function abrirNuvens(duracao) {
+    return new Promise((resolver) => {
+      let inicio = null;
+      const passo = (agora) => {
+        if (inicio === null) inicio = agora;
+        const t = Math.min((agora - inicio) / duracao, 1);
+        atualizarNuvens(t); // a fábrica já suaviza o começo e o fim
+        if (t < 1 && !acabou) requestAnimationFrame(passo);
+        else resolver();
+      };
+      requestAnimationFrame(passo);
+    });
+  }
 
-    const letras = document.getElementById("portal-letras");
-    const moldura = document.getElementById("portal-moldura");
-    const aurora = document.getElementById("portal-aurora");
-    const trilha = document.getElementById("portal-trilha");
-    const conteudo = document.getElementById("portal-conteudo");
-    const partes = [...portal.querySelectorAll("[data-parte]")];
-    const fotoAbertura = document.querySelector(".abertura__foto picture");
-    gsap.set(fotoAbertura, { scale: 1.3, transformOrigin: "50% 45%" });
+  function terminar() {
+    if (acabou) return;
+    acabou = true;
+    clearTimeout(window.__entradaSeguranca);
+    raiz.classList.remove("entrada", "nuvens", "pronta");
+    textos.forEach((t) => {
+      if (t.texto) t.el.textContent = t.texto;
+      t.el.style.minHeight = "";
+      t.el.removeAttribute("aria-label");
+      t.el.classList.remove("digitando");
+    });
+    ["wheel", "touchstart", "keydown", "pointerdown"].forEach((ev) => window.removeEventListener(ev, pular));
+    soltarRolagem();
+    aoTerminar();
+  }
 
-    let acabou = false;
-    function fim() {
-      if (acabou) return;
-      acabou = true;
-      clearTimeout(seguranca);
-      raiz.classList.remove("com-portal");
-      raiz.classList.add("pagina-entrou");
-      portal.remove();
-      soltarRolagem();
-      try { sessionStorage.setItem("albor-visitou", "1"); } catch (e) {}
-      pronto();
-    }
-    const seguranca = setTimeout(() => { tl.progress(1); fim(); }, 20000);
+  // quem tem pressa pode pular: rolar, tocar ou apertar uma tecla acelera tudo
+  function pular() { pulou = true; }
+  ["wheel", "touchstart", "keydown", "pointerdown"].forEach((ev) => window.addEventListener(ev, pular, { passive: true }));
 
-    function entrarPagina() {
-      raiz.classList.add("pagina-entrou");
-      for (const c of conteudoAbertura) if (c.el) revelar(c.el, c.tipo, c.atraso);
-    }
+  const foto = document.querySelector(".abertura__imagem");
+  const fotoPronta = (foto.decode ? foto.decode() : Promise.resolve()).catch(() => {});
 
-    const tl = gsap.timeline({ onComplete: fim });
-    if (!curto) {
-      partes.forEach((p) => esconder(p, p.dataset.parte));
-      conteudo.style.visibility = "visible";
-      tl.add(() => {
-        let h = 0;
-        partes.forEach((p) => {
-          const tipo = p.dataset.parte;
-          revelar(p, tipo, ATRASO + (tipo === "h" ? h++ * PASSO : tipo === "a" ? 0.5 : 0));
-        });
-      });
-      tl.to({}, { duration: DUR_L });
-      tl.fromTo(letras, { opacity: 0 }, { opacity: 0.05, duration: DUR_L, ease: "Out" });
-      tl.fromTo(moldura, { opacity: 0 }, { opacity: 1, duration: DUR_L, ease: "Out" }, "<");
-      tl.fromTo(trilha, { yPercent: -100 }, { yPercent: 0, duration: 4, ease: "carrega" });
-    } else {
-      tl.fromTo(letras, { opacity: 0 }, { opacity: 0.05, duration: DUR_L, ease: "Out" });
-      tl.fromTo(moldura, { opacity: 0 }, { opacity: 1, duration: DUR_L, ease: "Out" }, "<");
-    }
-    // o sol nasce: sobe da base e se alarga
-    tl.to(arco, { w: (largo ? 0.36 : 0.5) * W, y: 0.15 * H, duration: 1.25 * DUR_L, ease: "InOut", onUpdate: aplicar }, curto ? "<" : ">");
-    tl.to(aurora, { opacity: 1, duration: 1.25 * DUR_L, ease: "InOut" }, "<");
-    // e cresce até engolir a tela
-    tl.to(arco, { w: 1.15 * Math.max(W, 2 * H), y: -H, duration: 2 * DUR_L, ease: "diveIn", onUpdate: aplicar }, "<90%");
-    tl.to(fotoAbertura, { scale: 1, duration: 1.25 * DUR_L, ease: "InOut", clearProps: "transform" }, "<");
-    tl.add(entrarPagina, "<25%");
-  });
+  travarRolagem();
+  window.scrollTo(0, 0);
+  (async () => {
+    prepararNuvens();
+    await digitar();
+    await Promise.race([fotoPronta, esperar(2500)]);
+    raiz.classList.add("nuvens");
+    await abrirNuvens(pulou ? 1400 : NUVENS_MS);
+    terminar();
+  })();
 }
 
 /* =========================================================
@@ -860,19 +849,12 @@ form.addEventListener("submit", (e) => {
 
 /* =========================================================
    Começo: espera as fontes (o corte em letras depende delas),
-   prepara as revelações e abre o portal.
+   prepara as revelações e faz a abertura (digitação e nuvens).
    ========================================================= */
 (async function comecar() {
-  if (!anima) {
-    if (portal) portal.remove();
-    raiz.classList.remove("com-portal");
-    raiz.classList.add("pagina-entrou");
-    return;
-  }
+  if (!anima) { entrada(() => {}); return; }
   await Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), esperar(1500)]);
 
-  // a abertura fica guardada até o portal abrir
-  for (const c of conteudoAbertura) if (c.el) esconder(c.el, c.tipo);
   prepararAoRolar();
   prepararImagens();
   if (comMouse) {
@@ -880,8 +862,8 @@ form.addEventListener("submit", (e) => {
     document.querySelectorAll("[data-magnetico]").forEach(prepararMagnetico);
   }
 
-  await abrirPortal();
-  // depois do portal, a rolagem e as animações andam juntas, sem amortecer travadas
+  await new Promise((pronto) => entrada(pronto));
+  // depois da abertura, a rolagem e as animações andam juntas, sem amortecer travadas
   if (lenis) gsap.ticker.lagSmoothing(0);
   medir();
   ScrollTrigger.refresh();

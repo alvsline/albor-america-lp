@@ -16,52 +16,23 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23004D60'/%3E%3Cpath d='M8 21a8 8 0 0 1 16 0z' fill='%23EDB563'/%3E%3Cpath d='M5 23h22' stroke='%23EDB563' stroke-width='1.6'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300..700&family=Sacramento&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="img/albor_abertura_01.jpg" media="(min-width: 701px)">
   <link rel="preload" as="image" href="img/albor_abertura_celular_01.jpg" media="(max-width: 700px)">
   <link rel="stylesheet" href="estilo.css">
   <script>
-    // Portal: liga antes da primeira pintura, para a página nascer coberta pela cor sólida.
+    // Entrada: liga antes da primeira pintura, para a abertura nascer em branco.
     // Quem pede menos movimento no sistema vê a página direto.
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      document.documentElement.classList.add("com-portal");
-      // segurança: se os scripts não carregarem, a página aparece sozinha
-      window.__portalSeguranca = setTimeout(function () {
-        document.documentElement.classList.remove("com-portal");
-        document.documentElement.classList.add("pagina-entrou");
-      }, 15000);
+      document.documentElement.classList.add("entrada");
+      // segurança: se o script principal falhar, a página aparece sozinha
+      window.__entradaSeguranca = setTimeout(function () {
+        document.documentElement.classList.remove("entrada", "pronta", "nuvens");
+      }, 14000);
     }
   </script>
 </head>
 <body>
-
-  <!-- 0. O portal: a cor sólida da madrugada, e o sol que nasce e abre a página -->
-  <div class="portal" id="portal" aria-hidden="true">
-    <div class="portal__fundo"></div>
-    <div class="portal__aurora" id="portal-aurora"></div>
-    <div class="portal__letras" id="portal-letras">Albor</div>
-    <svg class="portal__moldura" id="portal-moldura"><path/></svg>
-    <div class="portal__aneis">
-      <div class="portal__anel portal__anel--1"></div>
-      <div class="portal__anel portal__anel--2"></div>
-      <div class="portal__anel portal__anel--3"></div>
-    </div>
-    <div class="portal__conteudo" id="portal-conteudo">
-      <svg class="portal__sol" data-parte="ctn" viewBox="0 0 48 48"><path d="M10 31a14 14 0 0 1 28 0z"/><path d="M5 35h38"/></svg>
-      <div class="portal__meio">
-        <p class="portal__lado" data-parte="h">Jardim</p>
-        <div class="portal__marca">
-          <p class="portal__nome" data-parte="h">Albor</p>
-          <p class="portal__luz" data-parte="a">a primeira luz</p>
-        </div>
-        <p class="portal__lado" data-parte="h">América</p>
-      </div>
-      <div class="portal__pe">
-        <span class="portal__progresso" data-parte="linha"><span class="portal__trilha" id="portal-trilha"></span></span>
-        <p class="portal__texto" data-parte="p">Vece Urbanismo<br>São José dos Campos</p>
-      </div>
-    </div>
-  </div>
 
   <!-- 1. Topo fixo -->
   <header class="topo" id="topo">
