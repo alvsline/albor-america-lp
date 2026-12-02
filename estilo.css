@@ -26,7 +26,25 @@
   --transicao: 200px;   /* altura do degradê entre a galeria e as partes claras */
   --arco-sobe: 45vh;    /* quanto o arco invade a foto da abertura */
   --curva: cubic-bezier(.65, 0, .2, 1);
+  /* as curvas e os tempos do site de referência */
+  --ease-in-out: cubic-bezier(.76, 0, .24, 1);
+  --ease-out: cubic-bezier(.25, 1, .5, 1);
+  --ease-in: cubic-bezier(.5, 0, .75, 0);
+  --dur-s: .4s;
+  --dur-m: .8s;
+  --dur-l: 1.2s;
+  --madrugada: #0B2326;      /* a cor sólida do portal, antes do sol */
 }
+
+/* rolagem suave (Lenis) */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* o que o SplitText corta em pedaços */
+.letra-div, .palavra-div { display: inline-block; will-change: transform, opacity; }
+.linha-div { display: block; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -81,6 +99,11 @@ a { color: inherit; }
 /* ---------- botões ---------- */
 
 .botao {
+  --fundo-hover: var(--noite);
+  --texto-hover: var(--neblina);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -93,17 +116,33 @@ a { color: inherit; }
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color .25s, color .25s, border-color .25s, transform .25s var(--curva);
+  transition: color var(--dur-m) var(--ease-in-out), border-color var(--dur-m) var(--ease-in-out);
 }
 
-.botao:active { transform: scale(.97); }
+.botao::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 100% 0 auto;
+  height: 100%;
+  border-radius: 100%;
+  background: var(--fundo-hover);
+  transition: inset var(--dur-m) var(--ease-in-out), border-radius var(--dur-m) var(--ease-in-out);
+}
+
+@media (hover: hover) and (min-width: 992px) {
+  .botao:hover { color: var(--texto-hover); }
+  .botao:hover::before { inset: 0 0 auto; border-radius: 0; }
+}
+
 .botao--grande { min-height: 54px; padding: 0 30px; font-size: 16px; }
 .botao--albor { background: var(--albor); color: var(--noite); }
-.botao--albor:hover { background: #F4C985; }
-.botao--noite { background: var(--noite); color: var(--neblina); }
-.botao--noite:hover { background: var(--verde); }
+.botao--noite { background: var(--noite); color: var(--neblina); --fundo-hover: var(--albor); --texto-hover: var(--noite); }
 .botao--contorno { border-color: rgba(14, 42, 44, .35); color: var(--noite); background: transparent; }
-.botao--contorno:hover { border-color: var(--noite); background: rgba(14, 42, 44, .05); }
+
+/* links que trocam as letras no passar do mouse */
+[data-rolar] { position: relative; display: inline-block; }
+.rolar__par { position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap; }
 
 /* ---------- 1. topo fixo ---------- */
 
@@ -114,7 +153,7 @@ a { color: inherit; }
   height: var(--topo-altura);
   color: var(--neblina);
   background: transparent;
-  transition: background-color .5s ease, opacity 1.4s ease;
+  transition: color var(--dur-m) var(--ease-out), opacity var(--dur-l) var(--ease-out), transform var(--dur-l) var(--ease-out);
 }
 
 .topo::before {
@@ -127,9 +166,11 @@ a { color: inherit; }
   pointer-events: none;
 }
 
-.topo.is-rolado::before { opacity: 0; }
-
-.topo.is-rolado { background-color: rgba(0, 77, 96, .97); }
+.topo.tema-claro::before { opacity: 0; }
+.topo.tema-claro { color: var(--noite); }
+.topo__vece img { transition: filter var(--dur-m) var(--ease-out); }
+.topo.tema-claro .topo__vece { border-left-color: rgba(14, 42, 44, .3); }
+.topo.tema-claro .topo__vece img { filter: brightness(0) opacity(.82); }
 
 .topo__faixa {
   height: 100%;
@@ -170,13 +211,9 @@ a { color: inherit; }
 .topo__menu a {
   font-size: 15px;
   text-decoration: none;
-  opacity: .88;
   padding: 6px 0;
-  border-bottom: 1px solid transparent;
-  transition: opacity .2s, border-color .2s;
+  overflow: hidden;
 }
-
-.topo__menu a:hover { opacity: 1; border-bottom-color: var(--albor); }
 
 .topo__abrir { display: none; }
 
@@ -201,6 +238,12 @@ a { color: inherit; }
   letter-spacing: .08em;
 }
 
+.trilho__numero {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .06em;
+}
+
 .trilho__linha {
   position: relative;
   width: 1px;
@@ -208,7 +251,13 @@ a { color: inherit; }
   background: currentColor;
   opacity: .9;
   overflow: hidden;
+  cursor: grab;
+  touch-action: none;
 }
+
+/* área maior para arrastar a página pelo trilho */
+.trilho__linha::after { content: ""; position: absolute; inset: -6px -14px; }
+.trilho { pointer-events: auto; }
 
 .trilho__linha::before {
   content: "";
@@ -249,6 +298,8 @@ a { color: inherit; }
   z-index: -2;
   will-change: transform;
 }
+
+.abertura { background: var(--madrugada); }
 
 .abertura__foto picture,
 .abertura__imagem {
@@ -385,90 +436,214 @@ a { color: inherit; }
   to { background: var(--albor); opacity: 1; box-shadow: 0 0 0 5px rgba(237, 181, 99, .22); }
 }
 
-/* ---------- entrada: digitação, nuvens e pouso na foto ----------
-   html.entrada               tela em branco, os textos são digitados
-   html.entrada.nuvens        as nuvens se abrem e a câmera pousa na torre
-   (sem classe)               página normal                                 */
+/* ---------- 0. o portal: a cor sólida e o sol que nasce ----------
+   A camada cobre a tela com a cor da madrugada. Uma máscara abre nela um arco
+   (o sol) que sobe da base da tela, para no alto e então cresce até engolir tudo.
+   --arch-w é a largura do arco e --arch-y a altura do topo dele; o script anima os dois.
+   A camada tem o dobro da altura da tela, para o arco poder nascer abaixo dela.        */
 
-.abertura__nuvens {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
+.portal {
+  --arch-w: 24vw;
+  --arch-h: calc(var(--arch-w) * 4.62857);
+  --arch-y: 104vh;
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 200vh;
   display: none;
+  color: var(--neblina);
+  pointer-events: auto;
+  -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000), linear-gradient(#000, #000), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 2592' preserveAspectRatio='none'%3E%3Cpath d='M560 2592H544V280C544 134.197 425.803 16 280 16C134.197 16 16 134.197 16 280V2592H0V0H560V2592Z' fill='%23000'/%3E%3C/svg%3E");
+          mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000), linear-gradient(#000, #000), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 2592' preserveAspectRatio='none'%3E%3Cpath d='M560 2592H544V280C544 134.197 425.803 16 280 16C134.197 16 16 134.197 16 280V2592H0V0H560V2592Z' fill='%23000'/%3E%3C/svg%3E");
+  -webkit-mask-size:
+    max(0px, calc(50% - var(--arch-w) / 2 + 2px)) 100%,
+    calc(var(--arch-w) + 4px) max(0px, calc(var(--arch-y) + 2px)),
+    max(0px, calc(50% - var(--arch-w) / 2 + 2px)) 100%,
+    var(--arch-w) var(--arch-h);
+          mask-size:
+    max(0px, calc(50% - var(--arch-w) / 2 + 2px)) 100%,
+    calc(var(--arch-w) + 4px) max(0px, calc(var(--arch-y) + 2px)),
+    max(0px, calc(50% - var(--arch-w) / 2 + 2px)) 100%,
+    var(--arch-w) var(--arch-h);
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: left top, center top, right top, center var(--arch-y);
+          mask-position: left top, center top, right top, center var(--arch-y);
+}
+
+html.com-portal .portal { display: block; }
+html.com-portal { overflow: hidden; }
+
+.portal__fundo {
+  position: absolute;
+  inset: 0;
+  background: var(--madrugada);
+}
+
+/* a claridade que vem do horizonte antes do sol */
+.portal__aurora {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100vh;
+  background:
+    radial-gradient(60% 55% at 50% 100%, rgba(237, 181, 99, .34), rgba(237, 181, 99, 0) 70%),
+    radial-gradient(90% 70% at 50% 110%, rgba(140, 211, 203, .14), rgba(140, 211, 203, 0) 70%);
+  opacity: 0;
+}
+
+.portal__letras {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100vh;
+  display: grid;
+  place-items: center;
+  font-family: var(--cursiva);
+  font-size: min(58vw, 105vh);
+  line-height: 1;
+  color: var(--neblina);
+  opacity: 0;
+  white-space: nowrap;
+  overflow: hidden;
   pointer-events: none;
 }
 
-html.entrada { overflow: hidden; }
-.entrada .abertura__nuvens { display: block; background: var(--off-white); }
-
-.abertura,
-.abertura__lugar { transition: color 1.8s ease; }
-
-.entrada:not(.nuvens) .abertura { color: var(--noite); }
-.entrada:not(.nuvens) .abertura__lugar { color: var(--petroleo); }
-.entrada.nuvens .abertura,
-.entrada.nuvens .abertura__lugar { transition: color 1.8s ease 1.3s; }
-
-.abertura .botao { transition: opacity 1.4s ease, background-color .25s, transform .25s var(--curva); }
-
-.entrada:not(.nuvens) .topo,
-.entrada:not(.nuvens) .abertura .botao,
-.entrada:not(.nuvens) .elevacao,
-.entrada .trilho { opacity: 0 !important; }
-
-.entrada:not(.nuvens) .diferenciais { visibility: hidden; }
-
-.nuvens__base {
+.portal__moldura {
   position: absolute;
-  inset: 0;
-  background: var(--off-white);
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  opacity: 0;
+  overflow: visible;
 }
 
-/* as bordas de cima e de baixo do céu de nuvens se fundem com o off-white */
-.nuvens__borda {
+.portal__moldura path { fill: none; stroke: rgba(238, 240, 236, .16); stroke-width: 1; }
+
+/* os anéis de luz em volta do sol, presos ao arco */
+.portal__aneis {
   position: absolute;
   inset: 0;
-  z-index: 1;
-  background: linear-gradient(180deg, var(--off-white) 0%, rgba(246, 244, 239, 0) 24%, rgba(246, 244, 239, 0) 72%, var(--off-white) 100%);
+  display: flex;
+  justify-content: center;
   pointer-events: none;
-  will-change: opacity;
 }
 
-/* a câmera desce das nuvens até a torre; depois segue o zoom lento */
-.entrada.nuvens .abertura__imagem {
-  animation: pouso 3.6s var(--curva) forwards, zoom-lento 40s cubic-bezier(.25, .1, .25, 1) 3.6s forwards;
+.portal__anel {
+  position: absolute;
+  border-radius: var(--arch-w) var(--arch-w) 0 0;
+  outline: 1px solid rgba(237, 181, 99, .5);
+  outline-offset: -1px;
 }
 
-@keyframes pouso {
-  from { transform: scale(1.35); }
-  to { transform: scale(1.02); }
+.portal__anel--1 {
+  width: calc(var(--arch-w) * 1.04);
+  height: calc(var(--arch-h) * 1.01);
+  top: calc(var(--arch-y) - var(--arch-w) * .02);
+  box-shadow: 0 0 90px 6px rgba(237, 181, 99, .16), inset 0 0 60px rgba(237, 181, 99, .1);
 }
 
-.entrada:not(.nuvens) .abertura__imagem,
-.entrada .elevacao::after,
-.entrada .elevacao__nivel,
-.entrada .elevacao__nivel::before { animation-play-state: paused; }
-
-/* até o script medir os textos, eles ficam guardados */
-.entrada:not(.pronta) .abertura__lugar,
-.entrada:not(.pronta) #abertura-titulo,
-.entrada:not(.pronta) .abertura__apoio { visibility: hidden; }
-
-/* o cursor de quem está digitando */
-.digitando::after {
-  content: "";
-  display: inline-block;
-  width: 2px;
-  height: .9em;
-  margin-left: .08em;
-  vertical-align: -.1em;
-  background: currentColor;
-  animation: cursor .9s steps(1) infinite;
+.portal__anel--2 {
+  width: calc(var(--arch-w) * 1.14);
+  height: calc(var(--arch-h) * 1.03);
+  top: calc(var(--arch-y) - var(--arch-w) * .07);
+  outline-color: rgba(237, 181, 99, .26);
 }
 
-@keyframes cursor { 50% { opacity: 0; } }
+.portal__anel--3 {
+  width: calc(var(--arch-w) * 1.3);
+  height: calc(var(--arch-h) * 1.05);
+  top: calc(var(--arch-y) - var(--arch-w) * .15);
+  outline-color: rgba(237, 181, 99, .12);
+}
+
+.portal__conteudo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 56px var(--margem) 48px;
+  text-align: center;
+  visibility: hidden;
+}
+
+.portal__sol { width: 48px; height: 48px; fill: none; stroke: var(--albor); stroke-width: 1.4; stroke-linecap: round; }
+.portal__sol path:first-child { fill: rgba(237, 181, 99, .18); }
+
+.portal__meio {
+  width: 100%;
+  max-width: 1200px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 32px;
+}
+
+.portal__lado {
+  font-size: 14px;
+  letter-spacing: .34em;
+  text-transform: uppercase;
+  opacity: .85;
+}
+
+.portal__marca { display: flex; flex-direction: column; align-items: center; }
+
+.portal__nome {
+  font-size: clamp(44px, 6vw, 104px);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: .3em;
+  margin-right: -.3em; /* o espaço da última letra não empurra o centro */
+  text-transform: uppercase;
+}
+
+.portal__luz {
+  margin: -.12em 0 0 1.4em;
+  font-family: var(--cursiva);
+  font-size: clamp(40px, 4.6vw, 84px);
+  line-height: 1;
+  color: var(--albor);
+  transform: rotate(-10deg);
+}
+
+.portal__pe { display: flex; flex-direction: column; align-items: center; gap: 28px; }
+
+.portal__progresso {
+  display: block;
+  width: 1px;
+  height: 96px;
+  background: rgba(238, 240, 236, .16);
+  overflow: hidden;
+}
+
+.portal__trilha { display: block; width: 100%; height: 100%; background: var(--albor); transform: translateY(-100%); }
+
+.portal__texto { font-size: 14px; line-height: 1.6; letter-spacing: .06em; opacity: .8; }
+
+/* enquanto o portal está fechado, o topo, o trilho e a elevação esperam */
+html.com-portal:not(.pagina-entrou) .topo,
+html.com-portal:not(.pagina-entrou) .trilho { opacity: 0; }
+html.com-portal:not(.pagina-entrou) .topo { transform: translateY(-16px); }
+html.com-portal:not(.pagina-entrou) .abertura__imagem,
+html.com-portal:not(.pagina-entrou) .elevacao::after,
+html.com-portal:not(.pagina-entrou) .elevacao__nivel,
+html.com-portal:not(.pagina-entrou) .elevacao__nivel::before { animation-play-state: paused; }
+
+@media (max-width: 991px) {
+  .portal__meio { grid-template-columns: 1fr; }
+  .portal__lado { display: none; }
+}
 
 /* ---------- 3. diferenciais: o arco que sobe sobre a foto ---------- */
 
@@ -559,12 +734,11 @@ html.entrada { overflow: hidden; }
 
 .cartao__foto { aspect-ratio: 4 / 3; }
 
-/* as fotos se movem dentro da moldura enquanto a página rola */
+/* as fotos se movem dentro da moldura enquanto a página rola (o script move) */
 .cartao__foto img,
-.mosaico img,
-.contato__imagem img {
-  translate: 0 var(--py, 0);
-  transition: scale .9s var(--curva);
+.mosaico img {
+  transition: scale var(--dur-l) var(--ease-out);
+  will-change: transform;
 }
 
 .cartao__foto img {
@@ -574,7 +748,7 @@ html.entrada { overflow: hidden; }
   object-fit: cover;
 }
 
-.cartao:hover .cartao__foto img { scale: 1.04; }
+@media (hover: hover) { .cartao:hover .cartao__foto img { scale: 1.12; } }
 
 /* cartões em alturas alternadas, como andares diferentes */
 @media (min-width: 1025px) {
@@ -611,35 +785,6 @@ html.entrada { overflow: hidden; }
   display: flex;
   justify-content: center;
 }
-
-/* ---------- revelação das imagens ao entrar na tela ---------- */
-
-.revela-ativo .revela .cartao__foto,
-.revela-ativo .mosaico__item.revela button {
-  clip-path: inset(100% 0 0 0);
-  transition: clip-path 1.4s var(--curva);
-}
-
-/* o mosaico abre de lados diferentes, como janelas se abrindo */
-.revela-ativo .mosaico__item.revela:nth-child(3n + 1) button { clip-path: inset(0 100% 0 0); }
-.revela-ativo .mosaico__item.revela:nth-child(3n + 2) button { clip-path: inset(0 0 100% 0); }
-.revela-ativo .mosaico__item.revela:nth-child(3n + 3) button { clip-path: inset(0 0 0 100%); }
-
-/* a foto do contato abre num círculo */
-.revela-ativo .contato__imagem.revela {
-  clip-path: circle(0% at 50% 55%);
-  transition: clip-path 1.8s var(--curva);
-}
-
-.revela-ativo .revela img { scale: 1.2; transition: scale 2s var(--curva); }
-
-.revela-ativo .revela.visivel .cartao__foto,
-.revela-ativo .mosaico__item.revela.visivel button { clip-path: inset(0 0 0 0); }
-.revela-ativo .contato__imagem.revela.visivel { clip-path: circle(80% at 50% 55%); }
-
-.revela-ativo .revela.visivel img { scale: 1; }
-.revela-ativo .cartao.visivel:hover .cartao__foto img,
-.revela-ativo .mosaico__item.visivel button:hover img { scale: 1.05; transition-duration: .9s; }
 
 /* ---------- 4. galeria ---------- */
 
@@ -773,6 +918,22 @@ html.entrada { overflow: hidden; }
   pointer-events: none;
 }
 
+.nuvens__base {
+  position: absolute;
+  inset: 0;
+  background: var(--off-white);
+}
+
+/* as bordas de cima e de baixo do céu de nuvens se fundem com o off-white */
+.nuvens__borda {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, var(--off-white) 0%, rgba(246, 244, 239, 0) 24%, rgba(246, 244, 239, 0) 72%, var(--off-white) 100%);
+  pointer-events: none;
+  will-change: opacity;
+}
+
 .ceu__base {
   position: absolute;
   inset: 0;
@@ -833,7 +994,7 @@ html.entrada { overflow: hidden; }
   object-fit: cover;
 }
 
-.mosaico button:hover img { scale: 1.05; }
+@media (hover: hover) { .mosaico button:hover img { scale: 1.12; } }
 
 /* tela cheia */
 .tela-cheia {
@@ -853,7 +1014,7 @@ html.entrada { overflow: hidden; }
   display: grid;
   grid-template-rows: 1fr auto;
   place-items: center;
-  animation: aparece .35s ease;
+  overflow: hidden;
 }
 
 .tela-cheia::backdrop { background: rgba(0, 30, 38, .8); }
@@ -863,12 +1024,23 @@ html.entrada { overflow: hidden; }
   max-height: calc(100vh - 140px);
   object-fit: contain;
   align-self: end;
-  animation: aproxima .45s var(--curva);
+  will-change: transform, opacity;
 }
+
+.tela-cheia__rodape {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding-top: 18px;
+}
+
+.tela-cheia__contador { font-size: 14px; letter-spacing: .1em; font-variant-numeric: tabular-nums; }
+.tela-cheia__barra { display: block; width: 160px; height: 1px; background: rgba(238, 240, 236, .2); }
+.tela-cheia__barra span { display: block; width: 0; height: 100%; background: var(--albor); }
 
 .tela-cheia__legenda {
   max-width: 60em;
-  padding: 16px 24px 28px;
+  padding: 0 24px 28px;
   text-align: center;
   font-size: 15px;
   color: rgba(238, 240, 236, .75);
@@ -887,7 +1059,8 @@ html.entrada { overflow: hidden; }
   cursor: pointer;
 }
 
-.tela-cheia__botao:hover { border-color: var(--albor); color: var(--albor); }
+.tela-cheia__botao { transition: border-color var(--dur-m) var(--ease-out), color var(--dur-m) var(--ease-out), background-color var(--dur-m) var(--ease-out); }
+.tela-cheia__botao:hover { border-color: var(--albor); color: var(--noite); background: var(--albor); }
 
 .tela-cheia__botao svg {
   width: 22px;
@@ -903,8 +1076,7 @@ html.entrada { overflow: hidden; }
 .tela-cheia__anterior { left: 32px; top: 50%; transform: translateY(-50%); }
 .tela-cheia__proxima { right: 32px; top: 50%; transform: translateY(-50%); }
 
-@keyframes aparece { from { opacity: 0; } to { opacity: 1; } }
-@keyframes aproxima { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+
 
 /* ---------- 5. contato: a foto se recolhe e o fechamento acontece no verde ---------- */
 
@@ -1017,8 +1189,7 @@ html.entrada { overflow: hidden; }
 
 .formulario__botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 12px; }
 
-.botao--claro { border-color: rgba(238, 240, 236, .45); color: var(--neblina); background: transparent; }
-.botao--claro:hover { border-color: var(--neblina); background: rgba(238, 240, 236, .08); }
+.botao--claro { border-color: rgba(238, 240, 236, .45); color: var(--neblina); background: transparent; --fundo-hover: var(--neblina); --texto-hover: var(--noite); }
 
 .formulario__ok {
   padding: 36px;
@@ -1048,8 +1219,9 @@ html.entrada { overflow: hidden; }
 }
 
 .rodape strong { color: var(--neblina); font-weight: 600; }
-.rodape__topo { align-self: start; color: var(--neblina); text-decoration: none; border-bottom: 1px solid rgba(238, 240, 236, .4); }
-.rodape__topo:hover { border-bottom-color: var(--albor); }
+.rodape__topo { align-self: start; justify-self: start; color: var(--neblina); text-decoration: none; padding-bottom: 3px; overflow: hidden; }
+.rodape__topo::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; opacity: .5; transform-origin: right; transition: transform var(--dur-m) var(--ease-out); }
+.rodape__topo:hover::after { transform: scaleX(0); transform-origin: right; }
 .rodape__legal { grid-column: 1 / -1; font-size: 12px; color: rgba(238, 240, 236, .55); }
 
 /* ================= tablet ================= */
@@ -1072,13 +1244,14 @@ html.entrada { overflow: hidden; }
 @media (max-width: 900px) {
   :root { --topo-altura: 64px; }
 
-  .topo.is-rolado { background-color: rgba(0, 61, 76, .97); }
   .topo__faixa { gap: 14px; }
   .topo__marca { font-size: 14px; letter-spacing: .24em; }
   .topo__vece { padding-left: 14px; }
   .topo__vece img { height: 36px; }
 
   .topo__abrir {
+    position: relative;
+    z-index: 2;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -1108,31 +1281,42 @@ html.entrada { overflow: hidden; }
   .topo__abrir[aria-expanded="true"] .topo__abrir-linhas::before { transform: translateY(-6px) rotate(-90deg); }
 
   .topo__menu {
-    position: absolute;
-    top: var(--topo-altura);
-    left: 0;
-    right: 0;
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    height: 100vh;
+    height: 100dvh;
     margin: 0;
     flex-direction: column;
-    gap: 0;
-    padding: 8px var(--margem) 20px;
-    background: rgba(0, 61, 76, .97);
+    justify-content: center;
+    align-items: flex-start;
+    gap: 6px;
+    padding: var(--topo-altura) var(--margem) 40px;
+    background: var(--madrugada);
+    color: var(--neblina);
     clip-path: inset(0 0 100% 0);
     visibility: hidden;
-    transition: clip-path .45s var(--curva), visibility 0s .45s;
+    transition: clip-path var(--dur-m) var(--ease-in-out), visibility 0s var(--dur-m);
   }
 
   .topo__menu.is-aberto {
     clip-path: inset(0 0 0 0);
     visibility: visible;
-    transition: clip-path .45s var(--curva), visibility 0s;
+    transition: clip-path var(--dur-m) var(--ease-in-out), visibility 0s;
   }
 
   .topo__menu a {
-    padding: 14px 0;
-    font-size: 18px;
-    border-bottom: 1px solid rgba(238, 240, 236, .12);
+    padding: 8px 0;
+    font-size: clamp(38px, 11vw, 56px);
+    font-weight: 600;
+    letter-spacing: -.02em;
+    line-height: 1.1;
   }
+
+  /* com o menu aberto, a marca e os botões ficam acima da cortina */
+  .topo__marca, .topo__vece, .topo__botao { position: relative; z-index: 2; }
+  .topo.menu-aberto { color: var(--neblina); }
+  .topo.menu-aberto .topo__vece img { filter: none; }
 
   .topo__botao { min-height: 40px; padding: 0 16px; font-size: 14px; }
 
@@ -1216,7 +1400,7 @@ html.entrada { overflow: hidden; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .elevacao::after { transform: scaleY(1); }
   .elevacao__nivel { opacity: 1; }
-  .abertura__nuvens { display: none !important; }
+  .portal { display: none !important; }
   .tracado, .ceu { height: auto; }
   .tracado__palco, .ceu__palco { position: relative; }
   .traco { stroke-dashoffset: 0; }
