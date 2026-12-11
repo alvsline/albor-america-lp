@@ -90,7 +90,7 @@ h1, h2, h3 {
 p { margin: 0; }
 a { color: inherit; }
 
-:focus-visible { outline: 2px solid var(--albor); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--petroleo); outline-offset: 3px; }
 
 /* ---------- botões ---------- */
 
@@ -132,8 +132,8 @@ a { color: inherit; }
 }
 
 .botao--grande { min-height: 54px; padding: 0 30px; font-size: 16px; }
-.botao--albor { background: var(--albor); color: var(--noite); }
-.botao--noite { background: var(--noite); color: var(--neblina); --fundo-hover: var(--albor); --texto-hover: var(--noite); }
+.botao--albor { background: var(--agua); color: var(--noite); }
+.botao--noite { background: var(--noite); color: var(--neblina); --fundo-hover: var(--agua); --texto-hover: var(--noite); }
 .botao--contorno { border-color: rgba(14, 42, 44, .35); color: var(--noite); background: transparent; }
 
 /* links que trocam as letras no passar do mouse */
@@ -339,7 +339,7 @@ a { color: inherit; }
 
 .abertura__lugar {
   font-size: 16px;
-  color: var(--albor);
+  color: var(--agua);
   margin-bottom: 20px;
 }
 
@@ -388,7 +388,7 @@ a { color: inherit; }
 .elevacao::before { background: rgba(238, 240, 236, .35); }
 
 .elevacao::after {
-  background: linear-gradient(180deg, var(--albor), rgba(237, 181, 99, .5));
+  background: linear-gradient(180deg, var(--agua), rgba(140, 211, 203, .5));
   transform-origin: top;
   transform: scaleY(0);
   animation: luz-desce 2.4s var(--curva) .5s forwards;
@@ -421,13 +421,13 @@ a { color: inherit; }
 .elevacao__nivel:nth-child(2), .elevacao__nivel:nth-child(2)::before { animation-delay: 1.9s; }
 .elevacao__nivel:nth-child(3), .elevacao__nivel:nth-child(3)::before { animation-delay: 2.8s; }
 
-.elevacao__andar { font-size: 14px; font-weight: 500; color: #F6D29C; }
+.elevacao__andar { font-size: 14px; font-weight: 500; color: #BFE6E1; }
 .elevacao__nome { font-family: var(--titulo); font-size: 22px; }
 
 @keyframes luz-desce { to { transform: scaleY(1); } }
 @keyframes acende { to { opacity: 1; } }
 @keyframes ponto-acende {
-  to { background: var(--albor); opacity: 1; box-shadow: 0 0 0 5px rgba(237, 181, 99, .22); }
+  to { background: var(--agua); opacity: 1; box-shadow: 0 0 0 5px rgba(140, 211, 203, .22); }
 }
 
 /* ---------- entrada: digitação, nuvens e pouso na foto ----------
@@ -890,7 +890,7 @@ html.entrada { overflow: hidden; }
 
 .tela-cheia__contador { font-size: 14px; letter-spacing: .1em; font-variant-numeric: tabular-nums; }
 .tela-cheia__barra { display: block; width: 160px; height: 1px; background: rgba(238, 240, 236, .2); }
-.tela-cheia__barra span { display: block; width: 0; height: 100%; background: var(--albor); }
+.tela-cheia__barra span { display: block; width: 0; height: 100%; background: var(--agua); }
 
 .tela-cheia__legenda {
   max-width: 60em;
@@ -914,7 +914,7 @@ html.entrada { overflow: hidden; }
 }
 
 .tela-cheia__botao { transition: border-color var(--dur-m) var(--ease-out), color var(--dur-m) var(--ease-out), background-color var(--dur-m) var(--ease-out); }
-.tela-cheia__botao:hover { border-color: var(--albor); color: var(--noite); background: var(--albor); }
+.tela-cheia__botao:hover { border-color: var(--agua); color: var(--noite); background: var(--agua); }
 
 .tela-cheia__botao svg {
   width: 22px;
@@ -1028,7 +1028,7 @@ html.entrada { overflow: hidden; }
 .campo input:focus,
 .campo select:focus {
   outline: none;
-  border-color: var(--albor);
+  border-color: var(--agua);
   background-color: rgba(238, 240, 236, .12);
 }
 
@@ -1037,7 +1037,7 @@ html.entrada { overflow: hidden; }
 .campo__erro:empty { display: none; }
 
 .campo--aceite { grid-template-columns: auto 1fr; align-items: start; column-gap: 12px; }
-.campo--aceite input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--albor); }
+.campo--aceite input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--agua); }
 .campo--aceite label { font-weight: 400; font-size: 15px; color: rgba(238, 240, 236, .82); }
 .campo--aceite .campo__erro { grid-column: 2; }
 
@@ -1054,10 +1054,10 @@ html.entrada { overflow: hidden; }
 .formulario__ok:focus { outline: none; }
 .formulario__ok h3 { font-size: 34px; margin-bottom: 8px; }
 
-.contato :focus-visible { outline-color: var(--albor); }
+.contato :focus-visible { outline-color: var(--agua); }
 
 .contato__plantao { margin-top: 96px; font-size: 15px; line-height: 1.6; color: rgba(238, 240, 236, .85); }
-.contato__rotulo { font-size: 13px; letter-spacing: .06em; color: var(--albor); margin-bottom: 6px; }
+.contato__rotulo { font-size: 13px; letter-spacing: .06em; color: var(--agua); margin-bottom: 6px; }
 
 .rodape {
   max-width: var(--largura);
